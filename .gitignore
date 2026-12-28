@@ -1,0 +1,19 @@
+
+# Source allowlist
+*
+!/.gitignore
+!/scripts/
+!/README.md
+!/SKILL.md
+!/scripts/app.py
+!/scripts/capture.cjs
+!/scripts/index.html
+!/scripts/materials.py
+!/scripts/pipeline.py
+!/start.cmd
+
+.env*
+*.pem
+*.key
+*.dpapi
+project.private.config.json

@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>发行台 · 抖音小游戏</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Microsoft YaHei UI",sans-serif;color:#18333a;background:#f4f7f7}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer;text-decoration:none}button{background:white;border:1px solid #d7e1e1;border-radius:9px;padding:9px 16px;font-weight:600}button:hover{border-color:#008477;color:#008477}button:disabled{opacity:.55}aside{background:#102d34;color:#c2d4d7;position:fixed;inset:0 auto 0 0;width:230px;padding:30px 19px;display:flex;flex-direction:column;gap:18px}strong{font-size:20px;color:white;display:flex;align-items:center;gap:10px}strong i{display:block;border:7px solid #63e2bf;width:29px;height:29px;border-radius:9px 9px 9px 0;transform:rotate(-12deg)}small,summary{font-size:12px;color:#668086}aside small{color:#9ab7bc}aside button{background:transparent;color:#def2f1;border-color:#436167}aside button:hover,aside .active{background:#24474e;color:white}#projects{flex:1;overflow:auto}#projects button{border:0;display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin-bottom:6px}main{margin-left:230px;padding:34px 5vw;max-width:1310px}header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:27px;margin:2px 0;overflow-wrap:anywhere}h2{font-size:18px;margin:0 0 15px}p{margin:5px 0 14px;color:#567177}.primary{background:#00796c;color:white;border-color:#00796c}.primary:hover{background:#006456;color:white}.hero{margin:22px 0;background:#ddf4ec;border-radius:14px;padding:20px 25px;display:flex;align-items:center;gap:22px}.hero b{font-size:17px}.hero p{margin:2px 0}.ring{flex:none;border-radius:50%;height:62px;width:62px;display:grid;place-items:center;background:conic-gradient(#008873 var(--done),#bcded3 0)}.ring span{background:#ddf4ec;display:grid;place-items:center;width:51px;height:51px;border-radius:50%;font:bold 17px Arial}nav{border-bottom:1px solid #dce5e4;margin-bottom:20px}nav button{background:none;padding:10px 6px;border:0;border-bottom:3px solid transparent;border-radius:0;color:#59737b}nav .active{color:#00796c;border-color:#00796c}section{padding:24px;background:white;border:1px solid #dfe8e7;border-radius:14px;margin-bottom:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.full{grid-column:1/-1}label{font-size:13px;font-weight:600;display:block;min-width:0}input,textarea,select{display:block;border:1px solid #cfdcdc;border-radius:8px;background:#fbfcfc;width:100%;padding:9px 11px;margin-top:5px;font-size:14px;font-weight:400;min-width:0}input:focus,textarea:focus,select:focus{outline:2px solid #65cdb7}textarea{resize:vertical}label div{display:flex;gap:7px;align-items:end}label button{flex:none}a{color:#00796c}article{display:grid;grid-template-columns:32px 1fr 126px;gap:12px;align-items:center;border-top:1px solid #e7eded;padding:15px 0}article i{border-radius:10px;background:#edf4f3;padding:5px;text-align:center;font-style:normal}article small{display:block}article .ok{background:#ddf4ec;color:green}.bad{color:#b54824}#msg{position:fixed;bottom:25px;right:24px;background:#14343b;color:white;border-radius:10px;padding:14px 22px;max-width:70vw;overflow-wrap:anywhere;z-index:5;white-space:pre-wrap}#msg:empty{display:none}details{margin-top:16px}summary{cursor:pointer}#result{overflow-wrap:anywhere}#alert{color:#ffcb99}#fields{margin-top:18px}
+@media(max-width:850px){aside{position:static;width:auto;padding:16px;display:block}aside>*{margin:5px}#projects button{width:auto;display:inline-block}main{margin:0;padding:18px}.grid{grid-template-columns:1fr}section{padding:15px}article{grid-template-columns:1fr 110px}article i{display:none}}
+</style>
+<aside><strong><i></i>小游戏发行台</strong><small>抖音小游戏　/　本地工作区</small><button onclick="change(-1)">＋　新建项目</button><small>项目列表</small><div id="projects"></div><div id="alert"></div><small>●　仅保存在这台电脑上</small><button onclick="stopApp()">关闭本地服务</button></aside>
+<main><header><div><small id="meta"></small><h1 id="title"></h1></div><div class="row"><button onclick="execute('save')">保存进度</button><button class="primary" onclick="execute('run')">生成发行材料</button></div></header>
+<div class="hero"><div class="ring" id="ring"><span id="count"></span></div><div id="next"></div></div>
+<nav id="tabs"></nav><div id="pane"></div><small>辅助填报工具 · 审核结果以官方后台为准 · 不会自动对外提交</small></main><div id="msg" role="status"></div>
+<script>
+const $=id=>document.getElementById(id), esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const key=location.hash.slice(1),docs='https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/guide/minigame/'
+const stages=[
+['软著登记','核对权属、名称与版本，签署申请并取得登记证书。','https://www.ccopyright.com.cn/'],
+['平台资质','创建小游戏，完成主体认证、基本信息和软著审核。','https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/guide/tags/categories'],
+['版本审核','用开发者工具上传并真机测试，记录版本审核结果。',docs+'examineguide'],
+['作品备案','无版号游戏需有版本通过记录。已有相应版号批文可标记不适用。',docs+'game-filing-application-works'],
+['ICP 核准','无版号游戏待作品备案申请审核通过后办理。短信收到后 24 小时内核验。',docs+'icp/icp-filings'],
+['发布上线','核对目标版本、搜索及分享配置，在后台确认发布。',docs+'release'],
+['广告变现','按需申请流量主，确认协议和结算信息，测试广告回调。',docs+'../business-guide/revenue/']]
+const sections=['项目信息','截图与构建','申报进度','材料与记录']
+let list=[],p={},tab=0,dirty=false,timer,busy=false
+function toast(t){clearTimeout(timer);$('msg').textContent=t;timer=setTimeout(()=>$('msg').textContent='',8500)}
+async function api(a,data={}){const r=await fetch('/'+a,{method:'POST',headers:{'X-Key':key,'Content-Type':'application/json'},body:JSON.stringify(data)})
+if(r.status===403)throw Error('会话无效，请重新启动发行台')
+const x=await r.json();if(!r.ok)throw Error(x.error);return x}
+function change(i){
+ if(busy||dirty&&!confirm('放弃尚未保存的修改？'))return
+ p=i<0?{engine:'自动识别',version:'V1.0'}:{...list[i]};dirty=false;tab=i<0?0:2;render()}
+function field(k,label,ph='',type='text',wide=false){
+ const attrs=' data-k="'+k+'" placeholder="'+esc(ph)+'"',v=esc(p[k])
+ return '<label class="'+(wide?'full':'')+'">'+label+(Array.isArray(type)?'<select'+attrs+'>'+type.map(o=>'<option '+(p[k]===o?'selected':'')+'>'+o+'</option>').join('')+'</select>':typeof type==='number'?'<textarea rows="'+type+'"'+attrs+'>'+v+'</textarea>':'<div><input type="'+(type==='path'?'text':type)+'"'+attrs+' value="'+v+'">'+(type==='path'?'<button onclick="choose(\''+k+'\')">浏览</button>':'')+'</div>')+'</label>'}
+const pathField=(k,n,h)=>field(k,n,h,'path',true)
+function info(){return '<section><h2>游戏档案</h2><p>先填名称并选择源码目录即可生成初稿。资料越完整，需要补填的内容越少。</p><div class="grid">'+
+field('name','游戏名称 *','与拟登记名称核对')+field('version','软件版本 *')+
+pathField('root','源码目录 *','选择独立的游戏项目，不要选择桌面或整个仓库集合')+
+field('engine','开发引擎','',['自动识别','Cocos Creator','Unity','H5','原生'])+field('appid','抖音 AppID','选填，切勿输入 AppSecret')+
+field('owner','著作权人','个人姓名或单位全称')+field('date','开发完成日期','','date')+
+field('exclude','附加排除路径','用英文逗号分隔，排除第三方依赖和私有文件','text',true)+'</div></section><section><h2>填报内容</h2><div class="grid">'+field('description','玩法与功能','目标、规则、计分和结束条件',4,true)+field('steps','操作说明','每行一步，依次描述界面、操作与结果',5,true)+field('tech','技术特点','说明实际使用的技术与实现方式',3,true)+field('keywords','搜索关键词','用逗号分隔','text',true)+'</div></section>'}
+function tools(){return '<section><h2>游戏截图与图标</h2><div class="grid">'+pathField('shots','截图文件夹','按文件名顺序导入真实截图')+pathField('icon','图标文件','选择有使用权的图片')+field('url','运行中的本地预览地址','http://127.0.0.1:8080/','text',true)+field('actions','自动点击顺序','每行填写一个按钮文字或坐标，如 195,420。等待可填 wait 2000',3,true)+'</div><p>Edge 以 390 × 844 打开本地预览，截取首屏及每一步，最多 20 步。仅用于可信的测试环境。</p><button onclick="execute(\'capture\')">运行并截图</button></section><section><h2>抖音发布包</h2><p>已有构建产物可直接选择目录。Cocos Creator 3.8 项目也可从构建面板导出抖音平台配置，在这里调用本机编辑器。</p><div class="grid">'+pathField('build','发布包目录','包含 game.js 和 game.json 的独立目录')+pathField('creator','Cocos Creator 可执行文件','CocosCreator.exe')+pathField('config','构建配置文件','抖音小游戏 JSON')+'</div><br><button onclick="execute(\'build\')">调用 Cocos 构建</button></section>'}
+function progress(){return '<section><h2>首发流程</h2><p>按官方回执更新状态，点击保存进度。这里的状态由你维护。</p>'+stages.map(([n,d,u],i)=>'<article><i class="'+(done(i)?'ok':'')+'">'+(done(i)?'✓':i+1)+'</i><div><b>'+n+'</b>　<a target="_blank" rel="noopener" href="'+new URL(u)+'">办理指引 ↗</a><small>'+d+'</small></div>'+field('s'+i,'','',['未开始','办理中','待补正','已完成',...([3,6].includes(i)?['不适用']:[])])+'</article>').join('')+'<a href="https://developer.open-douyin.com/" target="_blank" rel="noopener">打开抖音开放平台 ↗</a></section><section><h2>跟进提醒</h2><div class="grid">'+field('due','下次跟进时间（本机）','','datetime-local')+field('reason','提醒内容','如完成短信核验')+field('notes','审核记录与补正意见','不要保存证件号码、短信验证码或密码',4,true)+'</div><p>面板打开时每分钟检查。关闭后请使用日历提醒。</p><button onclick="calendar()">导出日历提醒 .ics</button></section>'}
+function result(){return '<section id="result"><h2>最近一次生成</h2>'+(p.output?'<p>'+esc(p.generated)+'　'+esc(p.summary)+'</p><p>'+esc(p.output)+'</p><button onclick="api(\'folder\',p).catch(e=>toast(e.message))">打开材料目录</button>':'<p>尚未生成。填写游戏名称、版本和源码目录，再点击右上方的生成按钮。</p>')+'</section><section><h2>提交前核对</h2><p>每次生成都会新建独立目录。修改资料后请重新生成。</p><p>查看项目检查报告，逐页确认代码归属、敏感信息、截图顺序与游戏操作，补全所有缺项。填报底稿用于复制到官方表单。</p><p>本地存档未加密。请妥善保管，勿公开分享包含源码的目录。</p></section>'}
+function copyPanel(){
+ const rows=Object.entries({name:'游戏名称',version:'版本号',appid:'AppID',owner:'著作权人',date:'开发完成日期',description:'主要功能',tech:'技术特点',steps:'操作说明',keywords:'搜索关键词',build:'发布包路径',output:'材料路径'}).filter(([k])=>p[k])
+ return '<section><h2>填报助手</h2><p>复制前核对当前档案和官方表单。修改过项目时，请先重新生成材料。</p>'+rows.map(([k,n])=>'<article style="grid-template-columns:1fr auto"><div style="overflow-wrap:anywhere"><b>'+n+'</b><small style="white-space:pre-wrap">'+esc(p[k])+'</small></div><button data-copy="'+k+'">复制</button></article>').join('')+'</section>'
+}
+$('pane').addEventListener('click',async e=>{
+ const k=e.target.dataset.copy
+ if(k)try{await navigator.clipboard.writeText(p[k]);toast('已复制')}catch{toast('请手动选择文本复制')}
+})
+function done(i){return ['已完成','不适用'].includes(p['s'+i])}
+function status(){
+ let n=stages.filter((_,i)=>done(i)).length,i=stages.findIndex((_,j)=>!done(j))
+ $('count').textContent=n+'/7';$('ring').style.setProperty('--done',100*n/7+'%')
+ $('next').innerHTML=i<0?'<b>已处理全部环节</b>':!p.id?'<b>从游戏源码开始</b><p>整理软著、备案和发布所需的材料，随时保存进度。</p>':'<b>下一步 · '+stages[i][0]+'</b><p>'+stages[i][1]+'</p>'
+ $('meta').textContent=dirty?'有未保存的修改':p.updated?'上次保存　'+p.updated.slice(0,19).replace('T',' '):'新建发行档案'
+}
+function render(){
+ $('projects').innerHTML=list.map((x,i)=>'<button class="'+(p.id===x.id?'active':'')+'" onclick="change('+i+')">'+esc(x.name)+'<br><small>'+esc(x.version)+'　'+stages.filter((_,j)=>['已完成','不适用'].includes(x['s'+j])).length+'/7</small></button>').join('')||'<small>还没有项目</small>'
+ $('title').textContent=p.name||'新建小游戏'
+ $('tabs').innerHTML=sections.map((n,i)=>'<button class="'+(tab===i?'active':'')+'" onclick="tab='+i+';render()">'+n+'</button>').join('')
+ $('pane').innerHTML=[info,tools,progress,result][tab]()+([2,3].includes(tab)?copyPanel():'');status();remind()}
+$('pane').oninput=e=>{let k=e.target.dataset.k;if(k){p[k]=e.target.value;dirty=true;status()}}
+async function choose(k){try{let x=await api('pick',{field:k});if(x){p[k]=x;dirty=true;render()}}catch(e){toast(e.message)}}
+async function execute(a){
+ if(busy)return
+ if(!p.name?.trim()){toast('请先填写游戏名称');tab=0;render();return}
+ if(['capture','build'].includes(a)&&!confirm('将运行所选项目，确认这是可信的本地测试环境？'))return
+ busy=true;document.body.inert=true;$('msg').textContent='正在处理，请稍候…'
+ try{p=await api(a,p);dirty=false;list=await api('list');if(a==='run')tab=3;render();toast(({save:'已保存进度',run:'已生成材料，请核对检查报告',capture:'已更新截图目录',build:'已更新发布包目录'})[a])}
+ catch(e){toast(e.message)}finally{busy=false;document.body.inert=false}}
+function remind(){$('alert').textContent=list.filter(x=>x.due&&Date.parse(x.due)<=Date.now()).map(x=>x.name+' · '+(x.reason||'到期跟进')).join(' / ')}
+setInterval(remind,60000)
+function calendar(){
+ if(!p.due)return toast('请先设置提醒时间')
+ const dt=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+ const title=(p.name+' '+(p.reason||'发行跟进')).replace(/[\\;,\r\n]/g,' ')
+ let s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DY Publisher//CN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@local','DTSTAMP:'+dt(new Date()),'DTSTART:'+dt(new Date(p.due)),'DURATION:PT15M','SUMMARY:'+title,'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='发行跟进.ics';a.click()}
+async function stopApp(){if(!confirm('关闭本地服务？未保存的修改会丢失。'))return;await api('stop');dirty=false;document.body.textContent='已关闭发行台，可以关闭此标签页。'}
+window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}}
+api('list').then(x=>{list=x;change(x.length?0:-1)}).catch(e=>toast(e.message))
+</script></html>
